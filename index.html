@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>خضر برو — نظام إدارة تكاليف الخضر</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #eef4ee;
+  --white: #ffffff;
+  --green-d: #1a4731;
+  --green-m: #2d6a4f;
+  --green-l: #52b788;
+  --green-xl: #b7e4c7;
+  --green-xxl: #d8f3dc;
+  --gold: #e9c46a;
+  --gold-d: #c9a227;
+  --red: #e63946;
+  --red-l: #fff0f0;
+  --text-d: #0d1f14;
+  --text-m: #2d4a35;
+  --text-l: #6b8f71;
+  --border: #c8dfc9;
+  --shadow: 0 4px 24px rgba(26,71,49,.10);
+  --shadow-lg: 0 12px 48px rgba(26,71,49,.18);
+  --radius: 18px;
+  --card-bg: #ffffff;
+  --input-bg: #d8f3dc;
+  --table-header: linear-gradient(90deg, #1a4731, #2d6a4f);
+  --table-even: #fafcfa;
+  --modal-bg: #ffffff;
+  --toast-bg: #1a4731;
+}
+
+body.dark {
+  --bg: #0d1a12;
+  --white: #132118;
+  --green-d: #52b788;
+  --green-m: #74c69d;
+  --green-l: #95d5b2;
+  --green-xl: #2d5a3d;
+  --green-xxl: #1a3526;
+  --gold: #e9c46a;
+  --gold-d: #f0c84a;
+  --red: #ff6b6b;
+  --red-l: #2a1010;
+  --text-d: #d8f3dc;
+  --text-m: #95d5b2;
+  --text-l: #74c69d;
+  --border: #2d5a3d;
+  --shadow: 0 4px 24px rgba(0,0,0,.4);
+  --shadow-lg: 0 12px 48px rgba(0,0,0,.6);
+  --card-bg: #132118;
+  --input-bg: #1a3526;
+  --table-header: linear-gradient(90deg, #0d2a1c, #1a4731);
+  --table-even: #0f1e14;
+  --modal-bg: #132118;
+  --toast-bg: #52b788;
+}
+
+html { scroll-behavior: smooth; }
+body { font-family: 'Cairo', sans-serif; background: var(--bg); color: var(--text-d); min-height: 100vh; transition: background .3s, color .3s; }
+
+/* ── HERO ── */
+.hero {
+  background: linear-gradient(135deg, #0d2a1c 0%, var(--green-d) 45%, var(--green-m) 100%);
+  padding: 22px 40px 20px;
+  position: relative; overflow: hidden;
+  border-bottom: 3px solid var(--green-l);
+}
+body.dark .hero { background: linear-gradient(135deg, #060e09 0%, #0d2a1c 45%, #1a4731 100%); }
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  pointer-events: none;
+}
+.hero-inner { max-width: 1280px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; position: relative; z-index: 1; }
+.hero-brand { display: flex; align-items: center; gap: 16px; }
+.hero-logo { width: 52px; height: 52px; background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.2); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; backdrop-filter: blur(6px); }
+.hero-text h1 { color: #fff; font-size: 1.8rem; font-weight: 900; letter-spacing: -1px; line-height: 1.1; }
+.hero-text h1 span { color: var(--gold); }
+.hero-text p { color: rgba(255,255,255,.6); font-size: .8rem; margin-top: 3px; }
+.hero-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.hero-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+.badge-hero { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); color: rgba(255,255,255,.9); padding: 5px 14px; border-radius: 50px; font-size: .73rem; font-weight: 700; backdrop-filter: blur(4px); }
+.badge-hero.active { background: var(--gold); color: var(--green-d); border-color: var(--gold); }
+
+/* Dark mode toggle */
+.dark-btn { background: rgba(255,255,255,.15); border: 1.5px solid rgba(255,255,255,.25); color: #fff; padding: 8px 16px; border-radius: 50px; font-family: 'Cairo', sans-serif; font-size: .78rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all .2s; backdrop-filter: blur(4px); }
+.dark-btn:hover { background: rgba(255,255,255,.25); }
+
+/* ── TABS ── */
+.tabs-bar { background: var(--white); border-bottom: 2px solid var(--border); position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 12px rgba(26,71,49,.08); }
+.tabs-inner { max-width: 1280px; margin: 0 auto; display: flex; gap: 0; padding: 0 20px; overflow-x: auto; }
+.tab-btn { padding: 14px 22px; font-family: 'Cairo', sans-serif; font-size: .85rem; font-weight: 800; color: var(--text-l); background: none; border: none; border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; transition: all .2s; display: flex; align-items: center; gap: 7px; }
+.tab-btn:hover { color: var(--green-m); background: var(--green-xxl); }
+.tab-btn.active { color: var(--green-d); border-bottom-color: var(--green-d); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* ── WRAP ── */
+.wrap { max-width: 1280px; margin: 0 auto; padding: 28px 20px 60px; }
+
+/* ── SECTION TITLE ── */
+.sec-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 2px solid var(--green-xl); }
+.sec-hd-left { display: flex; align-items: center; gap: 12px; }
+.sec-hd-icon { width: 38px; height: 38px; background: var(--green-d); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1rem; color: #fff; flex-shrink: 0; }
+.sec-hd h2 { font-size: 1rem; font-weight: 900; color: var(--green-d); }
+.sec-hd p { font-size: .72rem; color: var(--text-l); margin-top: 1px; }
+
+/* ── KPI CARDS ── */
+.kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 28px; }
+.kpi { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 18px 16px; box-shadow: var(--shadow); position: relative; overflow: hidden; transition: transform .2s, box-shadow .2s; }
+.kpi:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.kpi-stripe { position: absolute; top: 0; right: 0; width: 4px; height: 100%; border-radius: 0 18px 18px 0; background: var(--green-l); }
+.kpi.red-accent .kpi-stripe { background: var(--red); }
+.kpi.gold-accent .kpi-stripe { background: var(--gold); }
+.kpi.dark-accent .kpi-stripe { background: var(--green-d); }
+.kpi-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.kpi-ico { width: 42px; height: 42px; border-radius: 12px; background: var(--green-xxl); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+.kpi-trend { font-size: .7rem; font-weight: 800; padding: 3px 9px; border-radius: 50px; background: var(--green-xxl); color: var(--green-m); }
+.kpi-val { font-size: 1.7rem; font-weight: 900; color: var(--green-d); line-height: 1; margin-bottom: 4px; }
+.kpi-val.loss { color: var(--red); }
+.kpi-val.even { color: var(--gold-d); }
+.kpi-label { font-size: .72rem; color: var(--text-l); font-weight: 600; }
+
+/* ── INPUT CARD ── */
+.input-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 22px; box-shadow: var(--shadow); padding: 28px; margin-bottom: 28px; }
+.input-grid-1 { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+.input-grid-2 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 20px; }
+
+.field label { display: block; font-size: .76rem; font-weight: 800; color: var(--text-m); margin-bottom: 7px; letter-spacing: .3px; }
+.field-inner { position: relative; }
+.field-inner .unit { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: .74rem; color: var(--text-l); font-weight: 700; pointer-events: none; z-index: 2; }
+
+input[type="text"], input[type="number"], select, textarea {
+  width: 100%; padding: 12px 14px; padding-left: 42px;
+  border: 2px solid var(--border); border-radius: 12px;
+  background: var(--input-bg); color: var(--text-d);
+  font-family: 'Cairo', sans-serif; font-size: .92rem; font-weight: 600;
+  outline: none; transition: border .2s, box-shadow .2s, background .2s;
+  text-align: right;
+}
+input[type="text"] { padding-left: 14px; }
+select { padding-left: 14px; cursor: pointer; }
+textarea { padding-left: 14px; resize: vertical; min-height: 70px; }
+input:focus, select:focus, textarea:focus { border-color: var(--green-l); background: var(--white); box-shadow: 0 0 0 4px rgba(82,183,136,.12); }
+input.warn { border-color: var(--red) !important; background: var(--red-l) !important; box-shadow: 0 0 0 3px rgba(230,57,70,.12) !important; }
+input::placeholder { color: #aabcac; font-weight: 400; }
+
+/* ── LIVE PREVIEW CHIPS ── */
+.preview-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 16px; opacity: 0; transform: translateY(8px); transition: all .3s ease; pointer-events: none; }
+.preview-row.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+.pchip { background: var(--green-xxl); border: 1.5px solid var(--green-xl); border-radius: 14px; padding: 12px 14px; text-align: center; transition: all .2s; }
+.pchip .pv { font-size: 1rem; font-weight: 900; color: var(--green-d); margin-bottom: 3px; }
+.pchip .pl { font-size: .65rem; color: var(--text-l); font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+.pchip.highlight { background: var(--green-d); border-color: var(--green-d); }
+.pchip.highlight .pv { color: #fff; font-size: 1.1rem; }
+.pchip.highlight .pl { color: rgba(255,255,255,.6); }
+.pchip.danger { background: var(--red-l); border-color: #ffb3b3; }
+.pchip.danger .pv { color: var(--red); }
+
+/* ── BREAKEVEN CHIP ── */
+.breakeven-bar { background: linear-gradient(135deg, #fff8e1, #fff3cd); border: 1.5px solid #ffe082; border-radius: 14px; padding: 14px 18px; margin-bottom: 16px; display: none; align-items: center; gap: 14px; flex-wrap: wrap; }
+.breakeven-bar.show { display: flex; }
+.be-item { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.be-val { font-size: 1.1rem; font-weight: 900; color: #856404; }
+.be-lbl { font-size: .65rem; color: #a07c00; font-weight: 700; text-transform: uppercase; }
+.be-sep { width: 1px; height: 40px; background: #ffe082; }
+.margin-warn { background: #fff0f0; border: 1.5px solid #ffb3b3; border-radius: 12px; padding: 10px 16px; margin-bottom: 12px; display: none; align-items: center; gap: 8px; font-size: .82rem; font-weight: 800; color: var(--red); }
+.margin-warn.show { display: flex; }
+
+/* ── ANNOUNCE BAR ── */
+.announce { padding: 12px 18px; border-radius: 12px; font-weight: 800; font-size: .88rem; display: none; align-items: center; gap: 10px; margin-bottom: 16px; }
+.announce.show { display: flex; }
+.ann-profit { background: #d8f3dc; color: #1a4731; border: 1.5px solid #95d5b2; }
+.ann-loss { background: #ffe8e8; color: #c1121f; border: 1.5px solid #ffb3b3; }
+.ann-even { background: #fff8e1; color: #856404; border: 1.5px solid #ffe082; }
+body.dark .ann-profit { background: #1a3526; color: #74c69d; border-color: #2d5a3d; }
+body.dark .ann-loss { background: #2a1010; color: #ff6b6b; border-color: #5a2020; }
+body.dark .ann-even { background: #2a2010; color: #e9c46a; border-color: #5a4010; }
+
+/* ── BUTTONS ── */
+.btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.btn { border: none; border-radius: 13px; padding: 13px 28px; font-family: 'Cairo', sans-serif; font-size: .95rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all .2s; white-space: nowrap; }
+.btn-primary { background: var(--green-d); color: #fff; box-shadow: 0 6px 20px rgba(26,71,49,.25); }
+.btn-primary:hover { background: var(--green-m); transform: translateY(-2px); box-shadow: 0 10px 28px rgba(26,71,49,.3); }
+.btn-gold { background: var(--gold); color: var(--green-d); box-shadow: 0 4px 16px rgba(233,196,106,.3); }
+.btn-gold:hover { background: #f0c84a; transform: translateY(-2px); }
+.btn-red { background: var(--red); color: #fff; }
+.btn-red:hover { background: #c1121f; transform: translateY(-2px); }
+.btn-outline { background: transparent; color: var(--green-d); border: 2px solid var(--green-d); }
+.btn-outline:hover { background: var(--green-xxl); }
+.btn-sm { padding: 6px 14px; font-size: .76rem; border-radius: 9px; border: none; font-family: 'Cairo', sans-serif; font-weight: 700; cursor: pointer; transition: all .15s; }
+.btn-edit { background: #e8f4fc; color: #1a6fa8; border: 1.5px solid #b3d9f5; }
+.btn-edit:hover { background: #d0eaf8; }
+.btn-del { background: var(--red-l); color: var(--red); border: 1.5px solid #ffc0c0; }
+.btn-del:hover { background: #ffe0e0; }
+.btn-receipt { background: #fff8e1; color: #856404; border: 1.5px solid #ffe082; }
+.btn-receipt:hover { background: #fff3cd; }
+
+/* ── FILTER BAR ── */
+.filter-bar { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 14px 18px; margin-bottom: 18px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.filter-label { font-size: .78rem; font-weight: 800; color: var(--text-m); white-space: nowrap; }
+.filter-btn { padding: 7px 16px; border-radius: 50px; border: 1.5px solid var(--border); background: var(--input-bg); color: var(--text-m); font-family: 'Cairo', sans-serif; font-size: .78rem; font-weight: 700; cursor: pointer; transition: all .2s; }
+.filter-btn:hover { border-color: var(--green-l); color: var(--green-d); }
+.filter-btn.active { background: var(--green-d); color: #fff; border-color: var(--green-d); }
+
+/* ── TABLE CARD ── */
+.table-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 22px; box-shadow: var(--shadow); overflow: hidden; margin-bottom: 28px; }
+.table-top { padding: 18px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: linear-gradient(90deg, var(--green-xxl), var(--card-bg)); }
+.table-title { font-size: .95rem; font-weight: 900; color: var(--green-d); display: flex; align-items: center; gap: 8px; }
+.table-count { font-size: .78rem; font-weight: 700; color: var(--text-l); background: var(--green-xxl); padding: 4px 14px; border-radius: 50px; border: 1px solid var(--green-xl); }
+.table-wrap { overflow-x: auto; }
+
+table { width: 100%; border-collapse: collapse; }
+thead tr { background: var(--table-header); }
+thead th { padding: 13px 12px; color: rgba(255,255,255,.9); font-size: .7rem; font-weight: 800; letter-spacing: .8px; text-align: center; white-space: nowrap; }
+tbody tr { border-bottom: 1px solid var(--border); transition: background .15s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: var(--green-xxl) !important; }
+tbody tr:nth-child(even) { background: var(--table-even); }
+tbody td { padding: 12px 10px; text-align: center; font-size: .84rem; color: var(--text-d); vertical-align: middle; }
+tbody td.name-cell { font-weight: 900; color: var(--green-d); font-size: .9rem; }
+
+.status-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 50px; font-size: .7rem; font-weight: 800; }
+.sb-profit { background: #d8f3dc; color: #1a4731; }
+.sb-loss { background: #ffe8e8; color: #c1121f; }
+.sb-even { background: #fff3cd; color: #856404; }
+body.dark .sb-profit { background: #1a3526; color: #74c69d; }
+body.dark .sb-loss { background: #2a1010; color: #ff6b6b; }
+body.dark .sb-even { background: #2a2010; color: #e9c46a; }
+.val-profit { color: var(--green-m); font-weight: 800; }
+.val-loss { color: var(--red); font-weight: 800; }
+.val-real { color: var(--green-d); font-weight: 900; }
+.veg-icon { font-size: 1.4rem; display: block; margin-bottom: 2px; }
+
+/* ── DEBT BADGE ── */
+.debt-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 50px; font-size: .68rem; font-weight: 800; background: #fff0f0; color: var(--red); border: 1px solid #ffc0c0; }
+.debt-badge.paid { background: #d8f3dc; color: #1a4731; border-color: #95d5b2; }
+
+/* ── EMPTY STATE ── */
+.empty { padding: 60px 20px; text-align: center; }
+.empty-icon { font-size: 3.5rem; margin-bottom: 14px; }
+.empty h3 { color: var(--text-m); font-size: 1rem; font-weight: 800; margin-bottom: 6px; }
+.empty p { color: var(--text-l); font-size: .82rem; }
+
+/* ── CHART SECTION ── */
+.chart-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 22px; box-shadow: var(--shadow); padding: 24px; margin-bottom: 28px; }
+.charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 18px; }
+.chart-box { background: var(--green-xxl); border-radius: 14px; padding: 16px; border: 1px solid var(--green-xl); }
+.chart-box h4 { font-size: .8rem; font-weight: 800; color: var(--green-d); margin-bottom: 12px; }
+.chart-container { position: relative; height: 200px; }
+
+/* ── SUMMARY CARDS ── */
+.summary-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 24px; }
+.sum-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 18px; padding: 20px; box-shadow: var(--shadow); }
+.sum-card h3 { font-size: .85rem; font-weight: 900; color: var(--green-d); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; border-bottom: 1.5px solid var(--green-xl); padding-bottom: 10px; }
+.sum-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: .82rem; }
+.sum-item:last-child { border-bottom: none; }
+.sum-item .si-name { color: var(--text-m); font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.sum-item .si-val { font-weight: 900; color: var(--green-d); }
+.sum-item .si-val.bad { color: var(--red); }
+
+/* ── SUPPLIERS TAB ── */
+.supplier-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 24px; }
+.sup-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 18px; padding: 20px; box-shadow: var(--shadow); transition: transform .2s; }
+.sup-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.sup-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.sup-name { font-size: 1rem; font-weight: 900; color: var(--green-d); }
+.sup-debt { font-size: .78rem; font-weight: 800; padding: 4px 12px; border-radius: 50px; }
+.sup-debt.has-debt { background: #fff0f0; color: var(--red); border: 1px solid #ffc0c0; }
+.sup-debt.no-debt { background: #d8f3dc; color: #1a4731; border: 1px solid #95d5b2; }
+.sup-info { font-size: .78rem; color: var(--text-l); margin-bottom: 12px; display: flex; flex-direction: column; gap: 4px; }
+.sup-actions { display: flex; gap: 8px; }
+.debt-progress { background: var(--green-xxl); border-radius: 6px; height: 6px; margin-bottom: 10px; overflow: hidden; }
+.debt-fill { height: 100%; background: var(--red); border-radius: 6px; transition: width .4s ease; }
+.debt-fill.paid { background: var(--green-l); }
+
+/* ── INVENTORY TAB ── */
+.inv-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 24px; }
+.inv-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 18px; box-shadow: var(--shadow); text-align: center; }
+.inv-emoji { font-size: 2rem; margin-bottom: 8px; }
+.inv-name { font-weight: 900; color: var(--green-d); font-size: .9rem; margin-bottom: 6px; }
+.inv-qty { font-size: 1.4rem; font-weight: 900; margin-bottom: 4px; }
+.inv-qty.low { color: var(--red); }
+.inv-qty.ok { color: var(--green-m); }
+.inv-lbl { font-size: .68rem; color: var(--text-l); font-weight: 700; }
+
+/* ── SETTINGS ── */
+.settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.setting-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 18px; padding: 22px; box-shadow: var(--shadow); }
+.setting-card h3 { font-size: .9rem; font-weight: 900; color: var(--green-d); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; padding-bottom: 10px; border-bottom: 1.5px solid var(--green-xl); }
+.setting-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px dashed var(--border); }
+.setting-row:last-child { border-bottom: none; padding-bottom: 0; }
+.setting-label { font-size: .83rem; font-weight: 700; color: var(--text-m); }
+.setting-desc { font-size: .7rem; color: var(--text-l); margin-top: 2px; }
+.toggle { position: relative; width: 46px; height: 26px; cursor: pointer; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-slider { position: absolute; inset: 0; background: var(--border); border-radius: 13px; transition: .3s; }
+.toggle-slider:before { content:''; position:absolute; height:20px; width:20px; left:3px; bottom:3px; background:#fff; border-radius:50%; transition:.3s; }
+.toggle input:checked + .toggle-slider { background: var(--green-l); }
+.toggle input:checked + .toggle-slider:before { transform: translateX(20px); }
+
+/* ── EDIT MODAL ── */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(4px); }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--modal-bg); border-radius: 22px; padding: 28px; max-width: 620px; width: 100%; box-shadow: var(--shadow-lg); animation: modalIn .25s ease; border: 1px solid var(--border); max-height: 90vh; overflow-y: auto; }
+@keyframes modalIn { from { opacity:0; transform: scale(.96) translateY(10px); } to { opacity:1; transform: scale(1) translateY(0); } }
+.modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 2px solid var(--green-xl); }
+.modal-header h3 { font-size: 1.05rem; font-weight: 900; color: var(--green-d); }
+.modal-close { background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--text-l); width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; transition: background .15s; }
+.modal-close:hover { background: var(--green-xxl); }
+.modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+.modal-btns { display: flex; gap: 10px; }
+
+/* ── RECEIPT MODAL ── */
+.receipt-content { background: #fff; color: #000; padding: 24px; border-radius: 14px; border: 2px dashed #1a4731; font-family: 'Cairo', sans-serif; }
+body.dark .receipt-content { background: #1a3526; color: var(--text-d); border-color: var(--green-l); }
+.receipt-header { text-align: center; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 2px dashed #1a4731; }
+.receipt-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed #c8dfc9; font-size: .85rem; }
+.receipt-row:last-child { border-bottom: none; }
+.receipt-total { background: #1a4731; color: #fff; padding: 12px; border-radius: 10px; margin-top: 14px; display: flex; justify-content: space-between; font-weight: 900; font-size: .95rem; }
+
+/* ── ROW ANIMATION ── */
+@keyframes rowIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+.row-new { animation: rowIn .3s ease; }
+
+/* ── PDF ZONE (hidden) ── */
+#pdf-zone { display: none; font-family: 'Cairo', sans-serif !important; }
+
+/* ── NOTIFICATION TOAST ── */
+.toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--toast-bg); color: #fff; padding: 12px 24px; border-radius: 50px; font-weight: 700; font-size: .88rem; box-shadow: var(--shadow-lg); z-index: 2000; opacity: 0; transition: all .3s ease; pointer-events: none; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+body.dark .toast { color: #0d2a1c; }
+
+/* ── CURRENCY TOGGLE ── */
+.currency-display { display: inline-flex; align-items: center; gap: 6px; background: var(--green-xxl); border: 1px solid var(--green-xl); border-radius: 50px; padding: 4px 14px; font-size: .75rem; font-weight: 800; color: var(--green-d); cursor: pointer; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 1100px) {
+  .supplier-grid, .summary-grid { grid-template-columns: 1fr 1fr; }
+  .inv-grid { grid-template-columns: repeat(3,1fr); }
+}
+@media (max-width: 900px) {
+  .kpi-row { grid-template-columns: 1fr 1fr; }
+  .input-grid-1, .input-grid-2 { grid-template-columns: 1fr 1fr; }
+  .preview-row { grid-template-columns: repeat(3,1fr); }
+  .charts-grid, .settings-grid { grid-template-columns: 1fr; }
+  .hero { padding: 20px; }
+  .hero-text h1 { font-size: 1.4rem; }
+  .modal-grid { grid-template-columns: 1fr; }
+  .summary-grid, .supplier-grid { grid-template-columns: 1fr; }
+  .inv-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 580px) {
+  .kpi-row { grid-template-columns: 1fr 1fr; }
+  .input-grid-1, .input-grid-2 { grid-template-columns: 1fr; }
+  .preview-row { grid-template-columns: 1fr 1fr; }
+  .wrap { padding: 16px 12px 60px; }
+  .inv-grid { grid-template-columns: 1fr 1fr; }
+  .hero-badges { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ HERO ══ -->
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-brand">
+      <div class="hero-logo">🌿</div>
+      <div class="hero-text">
+        <h1>خضر <span>برو</span></h1>
+        <p>نظام إدارة التكاليف والأرباح لمشاريع الخضر والفواكه</p>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-badges">
+        <span class="badge-hero active">⚡ حساب فوري</span>
+        <span class="badge-hero">📊 تحليلات</span>
+        <span class="badge-hero">💾 حفظ تلقائي</span>
+        <span class="badge-hero">📄 PDF</span>
+      </div>
+      <button class="dark-btn" onclick="toggleDark()" id="dark-btn">🌙 ليلي</button>
+    </div>
+  </div>
+</header>
+
+<!-- ══ TABS ══ -->
+<div class="tabs-bar">
+  <div class="tabs-inner">
+    <button class="tab-btn active" onclick="switchTab('tab-main',this)">✍️ الصفقات</button>
+    <button class="tab-btn" onclick="switchTab('tab-analytics',this)">📊 التحليلات</button>
+    <button class="tab-btn" onclick="switchTab('tab-suppliers',this)">🤝 الموردون والديون</button>
+    <button class="tab-btn" onclick="switchTab('tab-inventory',this)">📦 جرد المخزن</button>
+    <button class="tab-btn" onclick="switchTab('tab-settings',this)">⚙️ الإعدادات والنسخ الاحتياطي</button>
+  </div>
+</div>
+
+<!-- ════════════════════ TAB: MAIN ════════════════════ -->
+<div id="tab-main" class="tab-content active">
+<div class="wrap">
+
+  <!-- KPI -->
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-stripe"></div>
+      <div class="kpi-top"><div class="kpi-ico">📦</div><span class="kpi-trend" id="kpi-trend-count">—</span></div>
+      <div class="kpi-val" id="kpi-count">0</div>
+      <div class="kpi-label">إجمالي الصفقات المسجّلة</div>
+    </div>
+    <div class="kpi dark-accent">
+      <div class="kpi-stripe"></div>
+      <div class="kpi-top"><div class="kpi-ico">💸</div><span class="kpi-trend" id="kpi-trend-cost" onclick="toggleCurrency()" style="cursor:pointer;" title="اضغط لتغيير العملة">دج</span></div>
+      <div class="kpi-val" id="kpi-cost">0</div>
+      <div class="kpi-label">إجمالي التكاليف</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-stripe"></div>
+      <div class="kpi-top"><div class="kpi-ico">💰</div><span class="kpi-trend">دج</span></div>
+      <div class="kpi-val" id="kpi-rev">0</div>
+      <div class="kpi-label">إجمالي الإيرادات</div>
+    </div>
+    <div class="kpi" id="kpi-profit-box">
+      <div class="kpi-stripe"></div>
+      <div class="kpi-top"><div class="kpi-ico">📈</div><span class="kpi-trend" id="kpi-pct-badge">0%</span></div>
+      <div class="kpi-val" id="kpi-profit">0</div>
+      <div class="kpi-label">الربح الصافي الكلي</div>
+    </div>
+  </div>
+
+  <!-- INPUT -->
+  <div class="sec-hd">
+    <div class="sec-hd-left">
+      <div class="sec-hd-icon">✍️</div>
+      <div><h2>إدخال صفقة جديدة</h2><p>أدخل بيانات الصفقة لحساب التكلفة الحقيقية والربح المتوقع</p></div>
+    </div>
+    <span class="currency-display" onclick="toggleCurrency()" title="تبديل العملة">💱 <span id="currency-label">دج</span></span>
+  </div>
+
+  <div class="input-card">
+    <div class="input-grid-1">
+      <div class="field">
+        <label>🥦 نوع الخضار / المادة</label>
+        <input type="text" id="f-name" placeholder="طماطم، بطاطا، خيار، جزر..." oninput="liveUpdate()">
+      </div>
+      <div class="field">
+        <label>⚖️ الكمية المشتراة (كجم)</label>
+        <div class="field-inner"><span class="unit">كجم</span><input type="number" id="f-qty" placeholder="0" min="0" oninput="liveUpdate()"></div>
+      </div>
+      <div class="field">
+        <label>🏷️ سعر الشراء للكيلو (<span class="cur-lbl">دج</span>)</label>
+        <div class="field-inner"><span class="unit cur-lbl">دج</span><input type="number" id="f-buy" placeholder="0" min="0" oninput="liveUpdate()"></div>
+      </div>
+    </div>
+    <div class="input-grid-2">
+      <div class="field">
+        <label>🚛 مصاريف النقل (<span class="cur-lbl">دج</span>)</label>
+        <div class="field-inner"><span class="unit">دج</span><input type="number" id="f-trans" placeholder="0" min="0" oninput="liveUpdate()"></div>
+      </div>
+      <div class="field">
+        <label>📋 مصاريف أخرى (<span class="cur-lbl">دج</span>)</label>
+        <div class="field-inner"><span class="unit">دج</span><input type="number" id="f-other" placeholder="0" min="0" oninput="liveUpdate()"></div>
+      </div>
+      <div class="field">
+        <label>🗑️ كمية التلف (كجم)</label>
+        <div class="field-inner"><span class="unit">كجم</span><input type="number" id="f-waste" placeholder="0" min="0" oninput="liveUpdate()"></div>
+      </div>
+      <div class="field">
+        <label>💲 سعر البيع للكيلو (<span class="cur-lbl">دج</span>)</label>
+        <div class="field-inner"><span class="unit">دج</span><input type="number" id="f-sell" placeholder="0" min="0" oninput="liveUpdate()"></div>
+      </div>
+    </div>
+
+    <!-- Supplier link -->
+    <div style="margin-bottom:16px;">
+      <label style="display:block;font-size:.76rem;font-weight:800;color:var(--text-m);margin-bottom:7px;">🤝 ربط بمورد (اختياري)</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <select id="f-supplier">
+          <option value="">— بدون مورد —</option>
+        </select>
+        <div class="field-inner">
+          <span class="unit">دج</span>
+          <input type="number" id="f-debt" placeholder="مبلغ الدين للمورد (0 = لا دين)" min="0" oninput="liveUpdate()">
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Preview -->
+    <div class="preview-row" id="preview-row">
+      <div class="pchip"><div class="pv" id="lr-total">—</div><div class="pl">التكلفة الكلية</div></div>
+      <div class="pchip"><div class="pv" id="lr-net">—</div><div class="pl">الكمية الصافية</div></div>
+      <div class="pchip highlight"><div class="pv" id="lr-real">—</div><div class="pl">تكلفة/كجم الحقيقية</div></div>
+      <div class="pchip"><div class="pv" id="lr-rev">—</div><div class="pl">الإيراد المتوقع</div></div>
+      <div class="pchip" id="lr-profit-chip"><div class="pv" id="lr-profit">—</div><div class="pl">الربح الصافي</div></div>
+    </div>
+
+    <!-- Breakeven bar -->
+    <div class="breakeven-bar" id="breakeven-bar">
+      <div class="be-item"><div class="be-val" id="be-minprice">—</div><div class="be-lbl">⚠️ أدنى سعر بيع ممكن</div></div>
+      <div class="be-sep"></div>
+      <div class="be-item"><div class="be-val" id="be-realcost">—</div><div class="be-lbl">💡 التكلفة الحقيقية/كجم</div></div>
+      <div class="be-sep"></div>
+      <div class="be-item"><div class="be-val" id="be-margin">—</div><div class="be-lbl">📊 هامش الربح/كجم</div></div>
+    </div>
+
+    <!-- Margin warning -->
+    <div class="margin-warn" id="margin-warn">⚠️ <span id="margin-warn-txt"></span></div>
+
+    <div class="announce" id="announce"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="addRecord()"><span style="font-size:1.1rem;">＋</span> تسجيل الصفقة</button>
+      <button class="btn btn-gold" onclick="exportPDF()">⬇ تصدير تقرير PDF</button>
+    </div>
+  </div>
+
+  <!-- FILTER BAR -->
+  <div class="filter-bar">
+    <span class="filter-label">🗓 تصفية الفترة:</span>
+    <button class="filter-btn active" onclick="setFilter('all',this)">الكل</button>
+    <button class="filter-btn" onclick="setFilter('today',this)">اليوم</button>
+    <button class="filter-btn" onclick="setFilter('week',this)">هذا الأسبوع</button>
+    <button class="filter-btn" onclick="setFilter('month',this)">هذا الشهر</button>
+    <button class="filter-btn" onclick="setFilter('lastmonth',this)">الشهر الماضي</button>
+  </div>
+
+  <!-- TABLE -->
+  <div class="sec-hd">
+    <div class="sec-hd-left">
+      <div class="sec-hd-icon">📋</div>
+      <div><h2>سجل جميع الصفقات</h2><p>تفاصيل كاملة لكل صفقة مع إمكانية التعديل والحذف وطباعة الوصل</p></div>
+    </div>
+    <div class="table-count" id="tbl-count-badge">لا توجد صفقات</div>
+  </div>
+  <div class="table-card">
+    <div class="table-top"><div class="table-title">📋 جميع الصفقات المسجّلة</div></div>
+    <div class="table-wrap" id="tbl-wrap">
+      <div class="empty"><div class="empty-icon">🧺</div><h3>لا توجد صفقات بعد</h3><p>أدخل بيانات صفقتك أعلاه</p></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ════════════════════ TAB: ANALYTICS ════════════════════ -->
+<div id="tab-analytics" class="tab-content">
+<div class="wrap">
+
+  <div class="sec-hd">
+    <div class="sec-hd-left"><div class="sec-hd-icon">📊</div><div><h2>لوحة التحليل والأداء</h2><p>مقارنة الأرباح وملخص أداء كل نوع من الخضار</p></div></div>
+  </div>
+
+  <!-- Summary cards -->
+  <div class="summary-grid" id="summary-grid">
+    <div class="sum-card">
+      <h3>🏆 أكثر الخضار ربحاً</h3>
+      <div id="top-profit-list"><p style="color:var(--text-l);font-size:.82rem;text-align:center;padding:20px 0;">لا توجد بيانات كافية</p></div>
+    </div>
+    <div class="sum-card">
+      <h3>🗑️ أكثر الخضار تلفاً</h3>
+      <div id="top-waste-list"><p style="color:var(--text-l);font-size:.82rem;text-align:center;padding:20px 0;">لا توجد بيانات كافية</p></div>
+    </div>
+    <div class="sum-card">
+      <h3>📈 ملخص عام</h3>
+      <div id="general-summary"><p style="color:var(--text-l);font-size:.82rem;text-align:center;padding:20px 0;">لا توجد بيانات كافية</p></div>
+    </div>
+  </div>
+
+  <div id="chart-section">
+    <div class="chart-card">
+      <div class="charts-grid">
+        <div class="chart-box"><h4>📈 ربح كل صفقة</h4><div class="chart-container"><canvas id="chart-profit"></canvas></div></div>
+        <div class="chart-box"><h4>🥧 توزيع الأرباح حسب النوع</h4><div class="chart-container"><canvas id="chart-pie"></canvas></div></div>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="charts-grid">
+        <div class="chart-box"><h4>💸 التكاليف مقابل الإيرادات</h4><div class="chart-container"><canvas id="chart-compare"></canvas></div></div>
+        <div class="chart-box"><h4>🗑️ نسب التلف لكل خضار</h4><div class="chart-container"><canvas id="chart-waste"></canvas></div></div>
+      </div>
+    </div>
+  </div>
+  <div id="no-analytics" class="empty"><div class="empty-icon">📊</div><h3>لا توجد بيانات للتحليل</h3><p>أدخل صفقات أولاً في تبويب الصفقات</p></div>
+
+</div>
+</div>
+
+<!-- ════════════════════ TAB: SUPPLIERS ════════════════════ -->
+<div id="tab-suppliers" class="tab-content">
+<div class="wrap">
+
+  <div class="sec-hd">
+    <div class="sec-hd-left"><div class="sec-hd-icon">🤝</div><div><h2>إدارة الموردين والديون</h2><p>تتبع ديونك لكل مورد وإدارة المدفوعات</p></div></div>
+    <button class="btn btn-primary" onclick="openAddSupplier()">+ إضافة مورد</button>
+  </div>
+
+  <div class="supplier-grid" id="supplier-grid">
+    <div class="empty" style="grid-column:1/-1"><div class="empty-icon">🤝</div><h3>لا يوجد موردون</h3><p>أضف موردك الأول بالزر أعلاه</p></div>
+  </div>
+
+  <!-- Debts linked to records -->
+  <div class="sec-hd" style="margin-top:16px;">
+    <div class="sec-hd-left"><div class="sec-hd-icon">💳</div><div><h2>سجل الديون في الصفقات</h2><p>الصفقات التي فيها ديون غير مسددة</p></div></div>
+  </div>
+  <div class="table-card">
+    <div class="table-wrap" id="debt-tbl-wrap">
+      <div class="empty"><div class="empty-icon">✅</div><h3>لا توجد ديون</h3><p>كل صفقاتك خالية من الديون</p></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ════════════════════ TAB: INVENTORY ════════════════════ -->
+<div id="tab-inventory" class="tab-content">
+<div class="wrap">
+
+  <div class="sec-hd">
+    <div class="sec-hd-left"><div class="sec-hd-icon">📦</div><div><h2>جرد المخزن التلقائي</h2><p>كميات مفترضة في المخزن بناءً على المشتريات والمبيعات</p></div></div>
+    <button class="btn btn-gold" onclick="renderInventory()">🔄 تحديث الجرد</button>
+  </div>
+
+  <div style="background:var(--green-xxl);border:1.5px solid var(--green-xl);border-radius:14px;padding:14px 18px;margin-bottom:20px;font-size:.82rem;color:var(--green-d);font-weight:700;display:flex;align-items:center;gap:10px;">
+    ℹ️ الجرد محسوب تلقائياً = الكمية المشتراة − التلف المسجّل. لتسجيل كميات بيع دقيقة استخدم حقل "كمية مباعة" عند تعديل الصفقة.
+  </div>
+
+  <div class="inv-grid" id="inv-grid">
+    <div class="empty" style="grid-column:1/-1"><div class="empty-icon">📦</div><h3>لا توجد بيانات مخزن</h3><p>أدخل صفقات أولاً</p></div>
+  </div>
+
+</div>
+</div>
+
+<!-- ════════════════════ TAB: SETTINGS ════════════════════ -->
+<div id="tab-settings" class="tab-content">
+<div class="wrap">
+
+  <div class="sec-hd">
+    <div class="sec-hd-left"><div class="sec-hd-icon">⚙️</div><div><h2>الإعدادات والنسخ الاحتياطي</h2><p>ضبط التطبيق وحماية بياناتك</p></div></div>
+  </div>
+
+  <div class="settings-grid">
+
+    <div class="setting-card">
+      <h3>💾 النسخ الاحتياطي والاستعادة</h3>
+      <div class="setting-row">
+        <div><div class="setting-label">⬇ تحميل نسخة احتياطية</div><div class="setting-desc">احفظ كل صفقاتك في ملف JSON</div></div>
+        <button class="btn btn-primary" style="padding:8px 18px;font-size:.8rem;" onclick="backupData()">تحميل</button>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">⬆ استعادة من ملف</div><div class="setting-desc">استعد بياناتك من ملف احتياطي سابق</div></div>
+        <label style="cursor:pointer;">
+          <button class="btn btn-outline" style="padding:8px 18px;font-size:.8rem;" onclick="document.getElementById('restore-file').click()">استعادة</button>
+          <input type="file" id="restore-file" accept=".json" style="display:none" onchange="restoreData(this)">
+        </label>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">🗑 تصفير جميع السجلات</div><div class="setting-desc">مسح كل الصفقات لبدء موسم جديد</div></div>
+        <button class="btn btn-red" style="padding:8px 18px;font-size:.8rem;" onclick="clearAllData()">تصفير</button>
+      </div>
+    </div>
+
+    <div class="setting-card">
+      <h3>🔔 تنبيه الهامش الأدنى</h3>
+      <div class="setting-row">
+        <div><div class="setting-label">تفعيل تنبيه الهامش</div><div class="setting-desc">إظهار تحذير إذا كان ربح الكيلو أقل من الحد</div></div>
+        <label class="toggle"><input type="checkbox" id="set-margin-alert" onchange="saveSettings()"><span class="toggle-slider"></span></label>
+      </div>
+      <div class="setting-row" id="margin-threshold-row">
+        <div><div class="setting-label">الحد الأدنى للربح/كجم</div><div class="setting-desc">حدد الهامش الأدنى المقبول</div></div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <input type="number" id="set-margin-val" value="10" min="0" style="width:80px;padding:6px 10px;font-size:.85rem;" onchange="saveSettings()">
+          <span style="font-size:.78rem;font-weight:700;color:var(--text-l);">دج</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="setting-card">
+      <h3>💱 العملة والعرض</h3>
+      <div class="setting-row">
+        <div><div class="setting-label">عرض الفرنك الجزائري</div><div class="setting-desc">عرض المبالغ بالدينار القديم (×100)</div></div>
+        <label class="toggle"><input type="checkbox" id="set-franc" onchange="saveSettings();renderKPIs();"><span class="toggle-slider"></span></label>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">الوضع الليلي</div><div class="setting-desc">مريح للعمل ليلاً أو في الفجر</div></div>
+        <label class="toggle"><input type="checkbox" id="set-dark" onchange="toggleDark()"><span class="toggle-slider"></span></label>
+      </div>
+    </div>
+
+    <div class="setting-card">
+      <h3>ℹ️ معلومات التطبيق</h3>
+      <div style="text-align:center;padding:16px 0;">
+        <div style="font-size:3rem;margin-bottom:10px;">🌿</div>
+        <div style="font-size:1.2rem;font-weight:900;color:var(--green-d);margin-bottom:6px;">خضر برو</div>
+        <div style="font-size:.78rem;color:var(--text-l);margin-bottom:16px;">نظام إدارة تكاليف مشاريع الخضر والفواكه<br>الإصدار 2.0 — بجميع المميزات</div>
+        <div style="background:var(--green-xxl);border-radius:10px;padding:12px;font-size:.75rem;color:var(--text-m);font-weight:700;text-align:right;">
+          📦 إجمالي الصفقات: <span id="info-records">0</span><br>
+          🤝 إجمالي الموردين: <span id="info-suppliers">0</span><br>
+          💾 حجم البيانات: <span id="info-size">0 KB</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- ══ EDIT MODAL ══ -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-header"><h3>✏️ تعديل الصفقة</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="modal-grid">
+      <div class="field" style="grid-column:span 2">
+        <label>🥦 نوع الخضار / المادة</label>
+        <input type="text" id="m-name">
+      </div>
+      <div class="field"><label>⚖️ الكمية (كجم)</label><div class="field-inner"><span class="unit">كجم</span><input type="number" id="m-qty" min="0"></div></div>
+      <div class="field"><label>🏷️ سعر الشراء</label><div class="field-inner"><span class="unit">دج</span><input type="number" id="m-buy" min="0"></div></div>
+      <div class="field"><label>🚛 النقل</label><div class="field-inner"><span class="unit">دج</span><input type="number" id="m-trans" min="0"></div></div>
+      <div class="field"><label>📋 مصاريف أخرى</label><div class="field-inner"><span class="unit">دج</span><input type="number" id="m-other" min="0"></div></div>
+      <div class="field"><label>🗑️ التلف (كجم)</label><div class="field-inner"><span class="unit">كجم</span><input type="number" id="m-waste" min="0"></div></div>
+      <div class="field"><label>💲 سعر البيع</label><div class="field-inner"><span class="unit">دج</span><input type="number" id="m-sell" min="0"></div></div>
+      <div class="field"><label>📦 كمية مباعة فعلياً (كجم)</label><div class="field-inner"><span class="unit">كجم</span><input type="number" id="m-sold" min="0" placeholder="اختياري للجرد"></div></div>
+      <div class="field"><label>💳 الدين المتبقي</label><div class="field-inner"><span class="unit">دج</span><input type="number" id="m-debt" min="0"></div></div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-primary" onclick="saveEdit()">💾 حفظ التعديلات</button>
+      <button class="btn" style="background:var(--green-xxl);color:var(--text-m);" onclick="closeModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SUPPLIER MODAL ══ -->
+<div class="modal-overlay" id="supplier-modal">
+  <div class="modal">
+    <div class="modal-header"><h3 id="sup-modal-title">➕ إضافة مورد جديد</h3><button class="modal-close" onclick="closeSupplierModal()">✕</button></div>
+    <div class="modal-grid">
+      <div class="field" style="grid-column:span 2">
+        <label>👤 اسم المورد</label>
+        <input type="text" id="sup-name" placeholder="مثال: أحمد المورد">
+      </div>
+      <div class="field"><label>📞 رقم الهاتف</label><input type="text" id="sup-phone" placeholder="اختياري"></div>
+      <div class="field"><label>🌿 نوع الخضار الذي يورد</label><input type="text" id="sup-type" placeholder="مثال: طماطم، بطاطا..."></div>
+      <div class="field" style="grid-column:span 2">
+        <label>📝 ملاحظات</label>
+        <textarea id="sup-notes" placeholder="أي ملاحظات إضافية عن المورد..."></textarea>
+      </div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-primary" onclick="saveSupplier()">💾 حفظ المورد</button>
+      <button class="btn" style="background:var(--green-xxl);color:var(--text-m);" onclick="closeSupplierModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ RECEIPT MODAL ══ -->
+<div class="modal-overlay" id="receipt-modal">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-header"><h3>🧾 وصل الصفقة</h3><button class="modal-close" onclick="closeReceiptModal()">✕</button></div>
+    <div class="receipt-content" id="receipt-content"></div>
+    <div class="modal-btns" style="margin-top:16px;">
+      <button class="btn btn-gold" onclick="printReceipt()">🖨️ طباعة / مشاركة</button>
+      <button class="btn" style="background:var(--green-xxl);color:var(--text-m);" onclick="closeReceiptModal()">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TOAST ══ -->
+<div class="toast" id="toast"></div>
+
+<!-- ══ PDF ZONE ══ -->
+<div id="pdf-zone">
+  <div style="padding:32px 36px;font-family:'Cairo',sans-serif;direction:rtl;background:#fff;color:#000;min-height:100vh;">
+    <div style="background:linear-gradient(135deg,#1a4731,#2d6a4f);padding:24px 28px;border-radius:14px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;">
+      <div><div style="font-size:1.6rem;font-weight:900;color:#fff;margin-bottom:4px;">🌿 خضر برو — تقرير الصفقات الرسمي</div><div style="color:rgba(255,255,255,.65);font-size:.8rem;" id="pdf-date"></div></div>
+      <div style="background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.25);color:#fff;padding:12px 20px;border-radius:12px;font-weight:900;font-size:.9rem;text-align:center;"><div style="font-size:1.4rem;">📄</div>تقرير رسمي</div>
+    </div>
+    <div id="pdf-kpis" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;"></div>
+    <div style="background:#1a4731;color:#fff;padding:12px 18px;border-radius:10px 10px 0 0;font-weight:900;font-size:.9rem;margin-bottom:0;">📋 تفاصيل جميع الصفقات المسجّلة</div>
+    <table style="width:100%;border-collapse:collapse;font-size:.78rem;">
+      <thead><tr style="background:#2d6a4f;">
+        <th style="padding:10px 8px;border:1px solid #1a4731;color:#fff;text-align:center;font-weight:800;">#</th>
+        <th style="padding:10px 8px;border:1px solid #1a4731;color:#fff;text-align:center;font-weight:800;">الخضار</th>
+        <th style="padding:10px 8px;border:1px solid #1a4731;color:#fff;text-align:center;font-weight:800;">الكمية</th>
+        <th style="padding:10px 8px;border:1px solid #1a4731;color:#fff;text-align:center;font-weight:800;">سعر الشراء</th>
+        <th style="padding:10px 8px;border:1px solid #1a4731;color:#fff;text-align:center;font-weight:800;">المصاريف</th>
+        <th style="padding:10px 8px;border:1px solid #1a4731;color:#fff;text-align:center;font-weight:800;">التكلفة الكلية</th>
+        <th style="padding:10px 8px;border:1px solid #1a4731;color:#fff;text-align:center;font-weight:800;">التلف</th>
+        <th style="padding:10px 8px;border:1px solid #1a4731;color:#fff;text-align:center;font-weight:800;background:#0d3322;">تكلفة/كجم ✓</th>
+        <th style="padding:10px 8px;border:1px solid #1a4731;color:#fff;text-align:center;font-weight:800;">سعر البيع</th>
+        <th style="padding:10px 8px;border:1px solid #1a4731;color:#fff;text-align:center;font-weight:800;">الإيراد</th>
+        <th style="padding:10px 8px;border:1px solid #1a4731;color:#fff;text-align:center;font-weight:800;">الربح</th>
+        <th style="padding:10px 8px;border:1px solid #1a4731;color:#fff;text-align:center;font-weight:800;">الحالة</th>
+      </tr></thead>
+      <tbody id="pdf-tbody"></tbody>
+      <tfoot id="pdf-tfoot"></tfoot>
+    </table>
+    <div style="margin-top:28px;padding:14px 18px;background:#f8fcf8;border-radius:10px;border:1px solid #c8dfc9;display:flex;align-items:center;justify-content:space-between;font-size:.75rem;color:#6b8f71;">
+      <span>🌿 خضر برو — نظام إدارة تكاليف مشاريع الخضر والفواكه</span>
+      <span>هذا التقرير تم توليده تلقائياً</span>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════
+   VEGETABLE DATABASE
+══════════════════════════════════════ */
+const VEG_DB = {
+  'طماطم':'🍅','بندورة':'🍅','توماطيس':'🍅','بطاطا':'🥔','بطاطس':'🥔',
+  'دبيبة':'🥔','خيار':'🥒','جزر':'🥕','جزرة':'🥕','بصل':'🧅','ثوم':'🧄',
+  'فلفل':'🫑','فلفل اخضر':'🫑','فلفل احمر':'🌶️','فلفل حار':'🌶️','هريسة':'🌶️',
+  'باذنجان':'🍆','بدنجان':'🍆','كوسة':'🥬','قرع':'🎃','يقطين':'🎃','لفت':'🌱',
+  'قرنبيط':'🥦','بروكلي':'🥦','ملفوف':'🥬','كرنب':'🥬','خس':'🥬','سلطة':'🥬',
+  'سبانخ':'🥬','كراث':'🌿','بصل اخضر':'🌿','شمر':'🌿','بقدونس':'🌿',
+  'كزبرة':'🌿','نعناع':'🌿','فجل':'🌸','شلغم':'🟣','بامية':'🌿',
+  'فول':'🫘','فاصولياء':'🫘','لوبيا':'🫘','بازيلاء':'🟢','جلبانة':'🟢',
+  'عدس':'🟤','حمص':'🟡','تفاح':'🍎','برتقال':'🍊','ليمون':'🍋',
+  'موز':'🍌','عنب':'🍇','رمان':'🍑','بطيخ':'🍉','دلاع':'🍉',
+  'شمام':'🍈','قاوون':'🍈','مشمش':'🍑','دراق':'🍑','خوخ':'🍑',
+  'كرز':'🍒','فراولة':'🍓','توت':'🍓','انجاص':'🍐','كمثرى':'🍐',
+  'تين':'🫐','زيتون':'🫒','تمر':'🍯','جوز':'🥜','لوز':'🥜','فستق':'🥜',
+  'ذرة':'🌽','زيت':'🫙','بيض':'🥚','حليب':'🥛','دجاج':'🍗','لحم':'🥩',
+  'سمك':'🐟','بطاطا حلوة':'🍠','رز':'🍚','ارز':'🍚','ملح':'🧂','سكر':'🍬',
+};
+function getVegEmoji(name){
+  if(!name) return '🥗';
+  const lower=name.trim().toLowerCase();
+  for(const [k,e] of Object.entries(VEG_DB)) if(lower.includes(k.toLowerCase())||k.toLowerCase().includes(lower)) return e;
+  return '🥗';
+}
+
+/* ══════════════════════════════════════
+   STATE
+══════════════════════════════════════ */
+let records   = JSON.parse(localStorage.getItem('khodr_records')  || '[]');
+let suppliers = JSON.parse(localStorage.getItem('khodr_suppliers')|| '[]');
+let settings  = JSON.parse(localStorage.getItem('khodr_settings') || '{"marginAlert":false,"marginVal":10,"franc":false,"dark":false}');
+let editIdx   = -1;
+let editSupIdx= -1;
+let activeFilter = 'all';
+let charts = {};
+let francMode = false;
+
+function save(){ localStorage.setItem('khodr_records', JSON.stringify(records)); }
+function saveSup(){ localStorage.setItem('khodr_suppliers', JSON.stringify(suppliers)); }
+function saveSettings(){
+  settings.marginAlert = document.getElementById('set-margin-alert').checked;
+  settings.marginVal   = +document.getElementById('set-margin-val').value || 10;
+  settings.franc       = document.getElementById('set-franc').checked;
+  settings.dark        = document.getElementById('set-dark').checked;
+  francMode = settings.franc;
+  localStorage.setItem('khodr_settings', JSON.stringify(settings));
+  updateCurrencyLabels();
+}
+
+/* ══════════════════════════════════════
+   MATH
+══════════════════════════════════════ */
+function compute(qty,buy,trans,other,waste,sell){
+  const buyTotal = qty*buy;
+  const extras   = trans+other;
+  const totalCost= buyTotal+extras;
+  const netQty   = Math.max(0,qty-waste);
+  const realUnit = netQty>0 ? totalCost/netQty : 0;
+  const revenue  = netQty*sell;
+  const netProfit= revenue-totalCost;
+  const pct      = totalCost>0 ? (netProfit/totalCost)*100 : 0;
+  const minSell  = realUnit; // breakeven
+  const marginPerKg = sell - realUnit;
+  return {buyTotal,extras,totalCost,netQty,realUnit,revenue,netProfit,pct,minSell,marginPerKg};
+}
+
+/* ══════════════════════════════════════
+   FORMAT
+══════════════════════════════════════ */
+function fv(n){ // format value respecting franc mode
+  const val = francMode ? Math.round(n)*100 : Math.round(n);
+  return val.toLocaleString('ar-DZ');
+}
+function f(n){ return Math.round(n).toLocaleString('ar-DZ'); }
+function f2(n){ return (+n).toFixed(2); }
+function curLabel(){ return francMode ? 'سنتيم' : 'دج'; }
+
+/* ══════════════════════════════════════
+   CURRENCY
+══════════════════════════════════════ */
+function toggleCurrency(){
+  francMode = !francMode;
+  settings.franc = francMode;
+  document.getElementById('set-franc').checked = francMode;
+  localStorage.setItem('khodr_settings', JSON.stringify(settings));
+  updateCurrencyLabels();
+  renderKPIs();
+  showToast(francMode ? '💱 تم التبديل إلى الفرنك الجزائري (×100)' : '💱 تم التبديل إلى الدينار الجزائري');
+}
+function updateCurrencyLabels(){
+  const lbl = curLabel();
+  document.getElementById('currency-label').textContent = lbl;
+  document.querySelectorAll('.cur-lbl').forEach(el => el.textContent = lbl);
+}
+
+/* ══════════════════════════════════════
+   DARK MODE
+══════════════════════════════════════ */
+function toggleDark(){
+  document.body.classList.toggle('dark');
+  const isDark = document.body.classList.contains('dark');
+  document.getElementById('dark-btn').textContent = isDark ? '☀️ نهاري' : '🌙 ليلي';
+  document.getElementById('set-dark').checked = isDark;
+  settings.dark = isDark;
+  localStorage.setItem('khodr_settings', JSON.stringify(settings));
+}
+
+/* ══════════════════════════════════════
+   TABS
+══════════════════════════════════════ */
+function switchTab(id, btn){
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='tab-analytics') renderAnalytics();
+  if(id==='tab-inventory') renderInventory();
+  if(id==='tab-suppliers') renderSuppliers();
+  if(id==='tab-settings'){
+    document.getElementById('info-records').textContent = records.length;
+    document.getElementById('info-suppliers').textContent = suppliers.length;
+    const size = (JSON.stringify(records).length + JSON.stringify(suppliers).length);
+    document.getElementById('info-size').textContent = (size/1024).toFixed(1)+' KB';
+  }
+}
+
+/* ══════════════════════════════════════
+   FILTER
+══════════════════════════════════════ */
+function setFilter(f, btn){
+  activeFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTable();
+  renderKPIs();
+}
+
+function filteredRecords(){
+  const now = new Date();
+  const today = now.toDateString();
+  const weekStart = new Date(now); weekStart.setDate(now.getDate() - now.getDay());
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const lastMonthStart = new Date(now.getFullYear(), now.getMonth()-1, 1);
+  const lastMonthEnd   = new Date(now.getFullYear(), now.getMonth(), 0);
+
+  return records.filter(r => {
+    if(activeFilter === 'all') return true;
+    if(!r.timestamp) return activeFilter === 'all';
+    const d = new Date(r.timestamp);
+    if(activeFilter === 'today')     return d.toDateString() === today;
+    if(activeFilter === 'week')      return d >= weekStart;
+    if(activeFilter === 'month')     return d >= monthStart;
+    if(activeFilter === 'lastmonth') return d >= lastMonthStart && d <= lastMonthEnd;
+    return true;
+  });
+}
+
+/* ══════════════════════════════════════
+   LIVE UPDATE
+══════════════════════════════════════ */
+function liveUpdate(){
+  const qty   = +document.getElementById('f-qty').value   || 0;
+  const buy   = +document.getElementById('f-buy').value   || 0;
+  const trans = +document.getElementById('f-trans').value || 0;
+  const other = +document.getElementById('f-other').value || 0;
+  const waste = +document.getElementById('f-waste').value || 0;
+  const sell  = +document.getElementById('f-sell').value  || 0;
+
+  const pr = document.getElementById('preview-row');
+  const bb = document.getElementById('breakeven-bar');
+  if(qty===0 || buy===0){ pr.classList.remove('show'); bb.classList.remove('show'); return; }
+  pr.classList.add('show');
+
+  const c = compute(qty,buy,trans,other,waste,sell);
+
+  document.getElementById('lr-total').textContent  = fv(c.totalCost) + ' ' + curLabel();
+  document.getElementById('lr-net').textContent    = f2(c.netQty) + ' كجم';
+  document.getElementById('lr-real').textContent   = f2(c.realUnit) + ' ' + curLabel();
+  document.getElementById('lr-rev').textContent    = fv(c.revenue) + ' ' + curLabel();
+  document.getElementById('lr-profit').textContent = fv(c.netProfit) + ' ' + curLabel();
+
+  // Breakeven
+  bb.classList.add('show');
+  document.getElementById('be-minprice').textContent = f2(c.minSell) + ' ' + curLabel() + '/كجم';
+  document.getElementById('be-realcost').textContent = f2(c.realUnit) + ' ' + curLabel() + '/كجم';
+  document.getElementById('be-margin').textContent   = f2(c.marginPerKg) + ' ' + curLabel() + '/كجم';
+
+  // Margin warning
+  const mw = document.getElementById('margin-warn');
+  if(settings.marginAlert && sell > 0 && c.marginPerKg < settings.marginVal && c.marginPerKg >= 0){
+    mw.classList.add('show');
+    document.getElementById('margin-warn-txt').textContent =
+      `هامش الربح الحالي (${f2(c.marginPerKg)} دج/كجم) أقل من الحد المحدد (${settings.marginVal} دج/كجم)!`;
+  } else { mw.classList.remove('show'); }
+
+  const chip = document.getElementById('lr-profit-chip');
+  chip.className = 'pchip';
+  if(c.netProfit > 0) chip.classList.add('highlight');
+  else if(c.netProfit < 0) chip.classList.add('danger');
+
+  document.getElementById('f-sell').classList.toggle('warn', sell > 0 && c.netProfit < 0);
+
+  const ann = document.getElementById('announce');
+  ann.className = 'announce show';
+  if(c.netProfit > 0){
+    ann.className += ' ann-profit';
+    ann.innerHTML = `✅ <strong>ربح متوقع: ${fv(c.netProfit)} ${curLabel()}</strong> — نسبة <strong>${f2(c.pct)}%</strong> | التكلفة الحقيقية: ${f2(c.realUnit)} ${curLabel()}/كجم`;
+  } else if(c.netProfit < 0){
+    ann.className += ' ann-loss';
+    ann.innerHTML = `⚠️ <strong>خسارة متوقعة: ${fv(Math.abs(c.netProfit))} ${curLabel()}</strong> — أدنى سعر للربح: <strong>${f2(c.minSell)} ${curLabel()}/كجم</strong>`;
+  } else {
+    ann.className += ' ann-even';
+    ann.innerHTML = `➖ تعادل — لا ربح ولا خسارة`;
+  }
+}
+
+/* ══════════════════════════════════════
+   ADD RECORD
+══════════════════════════════════════ */
+function addRecord(){
+  const name  = document.getElementById('f-name').value.trim() || 'غير مسمى';
+  const qty   = +document.getElementById('f-qty').value   || 0;
+  const buy   = +document.getElementById('f-buy').value   || 0;
+  const trans = +document.getElementById('f-trans').value || 0;
+  const other = +document.getElementById('f-other').value || 0;
+  const waste = +document.getElementById('f-waste').value || 0;
+  const sell  = +document.getElementById('f-sell').value  || 0;
+  const supId = document.getElementById('f-supplier').value;
+  const debt  = +document.getElementById('f-debt').value  || 0;
+
+  if(!qty || !buy){ showToast('⚠️ أدخل الكمية وسعر الشراء على الأقل'); return; }
+
+  const c = compute(qty,buy,trans,other,waste,sell);
+  records.push({
+    name, qty, buy, trans, other, waste, sell, debt,
+    supplierId: supId, soldQty: 0,
+    ...c,
+    date: new Date().toLocaleDateString('ar-DZ'),
+    timestamp: new Date().toISOString(),
+    emoji: getVegEmoji(name)
+  });
+
+  // Update supplier debt
+  if(supId && debt > 0){
+    const sup = suppliers.find(s => s.id === supId);
+    if(sup){ sup.totalDebt = (sup.totalDebt||0) + debt; saveSup(); }
+  }
+
+  save();
+  clearForm();
+  renderTable();
+  renderKPIs();
+  showToast('✅ تم تسجيل الصفقة بنجاح');
+  setTimeout(() => document.getElementById('f-name').focus(), 100);
+}
+
+/* ══════════════════════════════════════
+   RENDER TABLE
+══════════════════════════════════════ */
+function renderTable(){
+  const wrap = document.getElementById('tbl-wrap');
+  const badge = document.getElementById('tbl-count-badge');
+  const recs = filteredRecords();
+
+  if(!recs.length){
+    badge.textContent = 'لا توجد صفقات';
+    wrap.innerHTML = `<div class="empty"><div class="empty-icon">🧺</div><h3>لا توجد صفقات ${activeFilter!=='all'?'في هذه الفترة':''}</h3><p>أدخل بيانات صفقتك أعلاه</p></div>`;
+    return;
+  }
+
+  badge.textContent = recs.length + ' صفقة';
+
+  const rows = recs.map((r, i) => {
+    const globalIdx = records.indexOf(r);
+    const sb  = r.netProfit > 0 ? 'sb-profit' : r.netProfit < 0 ? 'sb-loss' : 'sb-even';
+    const st  = r.netProfit > 0 ? '✅ ربح' : r.netProfit < 0 ? '⚠️ خسارة' : '➖ تعادل';
+    const pc  = r.netProfit > 0 ? 'val-profit' : r.netProfit < 0 ? 'val-loss' : '';
+    const sup = r.supplierId ? suppliers.find(s=>s.id===r.supplierId) : null;
+    const debtBadge = r.debt > 0
+      ? `<br><span class="debt-badge">${r.debtPaid?'✅ مسدد':'💳 دين: '+f(r.debt)+' دج'}</span>`
+      : '';
+    return `<tr class="${i===recs.length-1?'row-new':''}">
+      <td style="color:var(--text-l);font-size:.76rem;font-weight:700;">${i+1}</td>
+      <td class="name-cell"><span class="veg-icon">${r.emoji||getVegEmoji(r.name)}</span>${r.name}${debtBadge}</td>
+      <td>${r.qty} كجم</td>
+      <td>${r.buy} دج</td>
+      <td>${f(r.extras)} دج</td>
+      <td>${f(r.totalCost)} دج</td>
+      <td style="color:var(--red);font-weight:700;">${r.waste} كجم</td>
+      <td class="val-real">${f2(r.realUnit)} دج</td>
+      <td>${r.sell} دج</td>
+      <td>${f(r.revenue)} دج</td>
+      <td class="${pc}">${f(r.netProfit)} دج</td>
+      <td class="${pc}">${f2(r.pct)}%</td>
+      <td><span class="status-badge ${sb}">${st}</span></td>
+      <td style="white-space:nowrap;min-width:210px;">
+        <button class="btn-sm btn-edit" onclick="openEdit(${globalIdx})">✏️</button>
+        <button class="btn-sm btn-receipt" onclick="showReceipt(${globalIdx})" style="margin-right:3px;">🧾</button>
+        ${r.debt>0&&!r.debtPaid ? `<button class="btn-sm" style="background:#d8f3dc;color:#1a4731;border:1.5px solid #95d5b2;" onclick="markDebtPaid(${globalIdx})" style="margin-right:3px;">✅ سدد</button>` : ''}
+        <button class="btn-sm btn-del" onclick="delRecord(${globalIdx})" style="margin-right:3px;">🗑</button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  wrap.innerHTML = `<table>
+    <thead><tr>
+      <th>#</th><th>المادة</th><th>الكمية</th><th>سعر الشراء</th>
+      <th>المصاريف</th><th>التكلفة الكلية</th><th>التلف</th>
+      <th>تكلفة/كجم ✓</th><th>سعر البيع</th><th>الإيراد</th>
+      <th>الربح الصافي</th><th>نسبة الربح</th><th>الحالة</th><th>إجراءات</th>
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+/* ══════════════════════════════════════
+   MARK DEBT PAID
+══════════════════════════════════════ */
+function markDebtPaid(i){
+  records[i].debtPaid = true;
+  save();
+  renderTable();
+  renderDebtTable();
+  showToast('✅ تم تسجيل تسديد الدين');
+}
+
+/* ══════════════════════════════════════
+   KPIs
+══════════════════════════════════════ */
+function renderKPIs(){
+  const recs = filteredRecords();
+  const cost   = recs.reduce((s,r)=>s+r.totalCost,0);
+  const rev    = recs.reduce((s,r)=>s+r.revenue,0);
+  const profit = recs.reduce((s,r)=>s+r.netProfit,0);
+  const pct    = cost>0?(profit/cost)*100:0;
+
+  document.getElementById('kpi-count').textContent = recs.length;
+  document.getElementById('kpi-cost').textContent  = fv(cost);
+  document.getElementById('kpi-rev').textContent   = fv(rev);
+
+  const kpv = document.getElementById('kpi-profit');
+  kpv.textContent = fv(profit);
+  kpv.className = 'kpi-val'+(profit<0?' loss':profit===0&&recs.length?' even':'');
+  document.getElementById('kpi-pct-badge').textContent = f2(pct)+'%';
+  document.getElementById('kpi-profit-box').className = 'kpi'+(profit<0?' red-accent':profit===0&&recs.length?' gold-accent':'');
+}
+
+/* ══════════════════════════════════════
+   ANALYTICS
+══════════════════════════════════════ */
+function renderAnalytics(){
+  const sec = document.getElementById('chart-section');
+  const no  = document.getElementById('no-analytics');
+  if(!records.length){ sec.style.display='none'; no.style.display='block'; renderSummary(); return; }
+  sec.style.display='block'; no.style.display='none';
+  renderSummary();
+  renderCharts();
+}
+
+function renderSummary(){
+  // Best profit by type
+  const byName = {};
+  records.forEach(r => {
+    if(!byName[r.name]) byName[r.name]={profit:0,waste:0,qty:0,count:0,emoji:r.emoji||getVegEmoji(r.name)};
+    byName[r.name].profit += r.netProfit;
+    byName[r.name].waste  += r.waste;
+    byName[r.name].qty    += r.qty;
+    byName[r.name].count  ++;
+  });
+  const sorted = Object.entries(byName).sort((a,b)=>b[1].profit-a[1].profit);
+  const sortedWaste = Object.entries(byName).sort((a,b)=>b[1].waste-a[1].waste);
+
+  const topProfitEl = document.getElementById('top-profit-list');
+  if(sorted.length){
+    topProfitEl.innerHTML = sorted.slice(0,5).map(([name,d])=>
+      `<div class="sum-item"><span class="si-name">${d.emoji} ${name} <small style="color:var(--text-l)">(${d.count} صفقة)</small></span><span class="si-val ${d.profit<0?'bad':''}">${f(d.profit)} دج</span></div>`
+    ).join('');
+  } else { topProfitEl.innerHTML='<p style="color:var(--text-l);text-align:center;padding:20px 0;font-size:.82rem;">لا توجد بيانات</p>'; }
+
+  const topWasteEl = document.getElementById('top-waste-list');
+  if(sortedWaste.length){
+    topWasteEl.innerHTML = sortedWaste.slice(0,5).map(([name,d])=>
+      `<div class="sum-item"><span class="si-name">${d.emoji} ${name}</span><span class="si-val ${d.waste>5?'bad':''}">${f2(d.waste)} كجم</span></div>`
+    ).join('');
+  } else { topWasteEl.innerHTML='<p style="color:var(--text-l);text-align:center;padding:20px 0;font-size:.82rem;">لا توجد بيانات</p>'; }
+
+  const cost   = records.reduce((s,r)=>s+r.totalCost,0);
+  const rev    = records.reduce((s,r)=>s+r.revenue,0);
+  const profit = records.reduce((s,r)=>s+r.netProfit,0);
+  const waste  = records.reduce((s,r)=>s+r.waste,0);
+  const pct    = cost>0?(profit/cost)*100:0;
+  document.getElementById('general-summary').innerHTML = `
+    <div class="sum-item"><span class="si-name">📦 إجمالي الصفقات</span><span class="si-val">${records.length}</span></div>
+    <div class="sum-item"><span class="si-name">💸 إجمالي التكاليف</span><span class="si-val">${f(cost)} دج</span></div>
+    <div class="sum-item"><span class="si-name">💰 إجمالي الإيرادات</span><span class="si-val">${f(rev)} دج</span></div>
+    <div class="sum-item"><span class="si-name">📈 صافي الربح</span><span class="si-val ${profit<0?'bad':''}">${f(profit)} دج</span></div>
+    <div class="sum-item"><span class="si-name">📊 نسبة الربح الكلية</span><span class="si-val ${profit<0?'bad':''}">${f2(pct)}%</span></div>
+    <div class="sum-item"><span class="si-name">🗑️ إجمالي التلف</span><span class="si-val bad">${f2(waste)} كجم</span></div>
+  `;
+}
+
+function renderCharts(){
+  const labels  = records.map(r => r.emoji+' '+r.name.substring(0,8));
+  const profits = records.map(r => Math.round(r.netProfit));
+  const costs   = records.map(r => Math.round(r.totalCost));
+  const revs    = records.map(r => Math.round(r.revenue));
+  const wastes  = records.map(r => r.waste);
+  const colors  = profits.map(p => p>=0 ? '#52b788' : '#e63946');
+  const bg10    = ['#52b788','#e9c46a','#2d6a4f','#e63946','#1a4731','#b7e4c7','#f4a261','#a8dadc','#457b9d','#e76f51'];
+
+  const grouped={};
+  records.forEach(r=>{ if(!grouped[r.name])grouped[r.name]=0; grouped[r.name]+=Math.max(0,r.netProfit); });
+
+  if(charts.bar) charts.bar.destroy();
+  charts.bar = new Chart(document.getElementById('chart-profit').getContext('2d'),{
+    type:'bar',
+    data:{ labels, datasets:[{label:'الربح الصافي (دج)',data:profits,backgroundColor:colors,borderRadius:6,borderSkipped:false}] },
+    options:{ responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{ y:{ticks:{font:{family:'Cairo',size:10}},grid:{color:'rgba(0,0,0,.06)'}}, x:{ticks:{font:{family:'Cairo',size:10}},grid:{display:false}} } }
+  });
+
+  if(charts.pie) charts.pie.destroy();
+  charts.pie = new Chart(document.getElementById('chart-pie').getContext('2d'),{
+    type:'doughnut',
+    data:{ labels:Object.keys(grouped).map((k,i)=>records.find(r=>r.name===k)?.emoji+' '+k), datasets:[{data:Object.values(grouped),backgroundColor:bg10,borderWidth:2,borderColor:'#fff'}] },
+    options:{ responsive:true,maintainAspectRatio:false, plugins:{legend:{position:'bottom',labels:{font:{family:'Cairo',size:10},padding:10,boxWidth:12}}} }
+  });
+
+  if(charts.compare) charts.compare.destroy();
+  charts.compare = new Chart(document.getElementById('chart-compare').getContext('2d'),{
+    type:'bar',
+    data:{ labels, datasets:[{label:'التكلفة',data:costs,backgroundColor:'rgba(230,57,70,.7)',borderRadius:4},{label:'الإيراد',data:revs,backgroundColor:'rgba(82,183,136,.7)',borderRadius:4}] },
+    options:{ responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{font:{family:'Cairo',size:10}}}},
+      scales:{ y:{ticks:{font:{family:'Cairo',size:10}}}, x:{ticks:{font:{family:'Cairo',size:10}}} } }
+  });
+
+  if(charts.waste) charts.waste.destroy();
+  charts.waste = new Chart(document.getElementById('chart-waste').getContext('2d'),{
+    type:'bar',
+    data:{ labels, datasets:[{label:'التلف (كجم)',data:wastes,backgroundColor:'rgba(233,196,106,.8)',borderRadius:4}] },
+    options:{ responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{ y:{ticks:{font:{family:'Cairo',size:10}}}, x:{ticks:{font:{family:'Cairo',size:10}}} } }
+  });
+}
+
+/* ══════════════════════════════════════
+   SUPPLIERS
+══════════════════════════════════════ */
+function openAddSupplier(){ editSupIdx=-1; document.getElementById('sup-modal-title').textContent='➕ إضافة مورد جديد'; ['sup-name','sup-phone','sup-type','sup-notes'].forEach(id=>document.getElementById(id).value=''); document.getElementById('supplier-modal').classList.add('open'); }
+function closeSupplierModal(){ document.getElementById('supplier-modal').classList.remove('open'); editSupIdx=-1; }
+function saveSupplier(){
+  const name  = document.getElementById('sup-name').value.trim();
+  const phone = document.getElementById('sup-phone').value.trim();
+  const type  = document.getElementById('sup-type').value.trim();
+  const notes = document.getElementById('sup-notes').value.trim();
+  if(!name){ showToast('⚠️ أدخل اسم المورد'); return; }
+  if(editSupIdx >= 0){
+    suppliers[editSupIdx] = {...suppliers[editSupIdx], name, phone, type, notes};
+  } else {
+    suppliers.push({ id: 'sup_'+Date.now(), name, phone, type, notes, totalDebt:0 });
+  }
+  saveSup(); closeSupplierModal(); renderSuppliers(); populateSupplierSelect();
+  showToast(editSupIdx>=0 ? '✅ تم تعديل المورد' : '✅ تم إضافة المورد');
+}
+function editSupplier(i){
+  editSupIdx=i; const s=suppliers[i];
+  document.getElementById('sup-modal-title').textContent='✏️ تعديل المورد';
+  document.getElementById('sup-name').value  = s.name;
+  document.getElementById('sup-phone').value = s.phone||'';
+  document.getElementById('sup-type').value  = s.type||'';
+  document.getElementById('sup-notes').value = s.notes||'';
+  document.getElementById('supplier-modal').classList.add('open');
+}
+function deleteSupplier(i){
+  if(!confirm('هل تريد حذف هذا المورد؟')) return;
+  suppliers.splice(i,1); saveSup(); renderSuppliers(); populateSupplierSelect();
+  showToast('🗑 تم حذف المورد');
+}
+function renderSuppliers(){
+  const grid = document.getElementById('supplier-grid');
+  if(!suppliers.length){
+    grid.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="empty-icon">🤝</div><h3>لا يوجد موردون</h3><p>أضف موردك الأول بالزر أعلاه</p></div>';
+    renderDebtTable(); return;
+  }
+  grid.innerHTML = suppliers.map((s,i) => {
+    const debtRecs = records.filter(r=>r.supplierId===s.id && r.debt>0);
+    const totalDebt = debtRecs.reduce((acc,r)=>acc+(r.debtPaid?0:r.debt),0);
+    const totalDebtAll = debtRecs.reduce((acc,r)=>acc+r.debt,0);
+    const pct = totalDebtAll>0 ? ((totalDebtAll-totalDebt)/totalDebtAll)*100 : 100;
+    return `<div class="sup-card">
+      <div class="sup-card-header">
+        <div class="sup-name">👤 ${s.name}</div>
+        <div class="sup-debt ${totalDebt>0?'has-debt':'no-debt'}">${totalDebt>0?f(totalDebt)+' دج دين':'✅ نظيف'}</div>
+      </div>
+      <div class="debt-progress"><div class="debt-fill ${totalDebt===0?'paid':''}" style="width:${pct}%"></div></div>
+      <div class="sup-info">
+        ${s.phone ? '<span>📞 '+s.phone+'</span>' : ''}
+        ${s.type  ? '<span>🥦 '+s.type+'</span>'  : ''}
+        ${s.notes ? '<span>📝 '+s.notes+'</span>'  : ''}
+        <span>📦 ${debtRecs.length} صفقة مرتبطة</span>
+      </div>
+      <div class="sup-actions">
+        <button class="btn-sm btn-edit" onclick="editSupplier(${i})">✏️ تعديل</button>
+        <button class="btn-sm btn-del"  onclick="deleteSupplier(${i})">🗑 حذف</button>
+      </div>
+    </div>`;
+  }).join('');
+  renderDebtTable();
+}
+function renderDebtTable(){
+  const wrap = document.getElementById('debt-tbl-wrap');
+  const debtRecs = records.filter(r=>r.debt>0);
+  if(!debtRecs.length){
+    wrap.innerHTML='<div class="empty"><div class="empty-icon">✅</div><h3>لا توجد ديون</h3><p>كل صفقاتك خالية من الديون</p></div>';
+    return;
+  }
+  const rows = debtRecs.map(r => {
+    const gi = records.indexOf(r);
+    const sup = r.supplierId ? suppliers.find(s=>s.id===r.supplierId) : null;
+    return `<tr>
+      <td class="name-cell">${r.emoji||'🥗'} ${r.name}</td>
+      <td>${r.date||'—'}</td>
+      <td>${sup ? sup.name : '—'}</td>
+      <td style="font-weight:900;color:${r.debtPaid?'var(--green-m)':'var(--red)'};">${f(r.debt)} دج</td>
+      <td><span class="status-badge ${r.debtPaid?'sb-profit':'sb-loss'}">${r.debtPaid?'✅ مسدد':'💳 معلق'}</span></td>
+      <td>${!r.debtPaid ? `<button class="btn-sm" style="background:#d8f3dc;color:#1a4731;border:1.5px solid #95d5b2;" onclick="markDebtPaid(${gi})">✅ سدد الدين</button>` : '—'}</td>
+    </tr>`;
+  }).join('');
+  wrap.innerHTML=`<table><thead><tr><th>المادة</th><th>التاريخ</th><th>المورد</th><th>المبلغ</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+function populateSupplierSelect(){
+  const sel = document.getElementById('f-supplier');
+  sel.innerHTML = '<option value="">— بدون مورد —</option>' + suppliers.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+}
+
+/* ══════════════════════════════════════
+   INVENTORY
+══════════════════════════════════════ */
+function renderInventory(){
+  const grid = document.getElementById('inv-grid');
+  if(!records.length){
+    grid.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="empty-icon">📦</div><h3>لا توجد بيانات مخزن</h3><p>أدخل صفقات أولاً</p></div>';
+    return;
+  }
+  const byName={};
+  records.forEach(r=>{
+    if(!byName[r.name]) byName[r.name]={emoji:r.emoji||getVegEmoji(r.name),bought:0,waste:0,sold:0};
+    byName[r.name].bought += r.qty;
+    byName[r.name].waste  += r.waste;
+    byName[r.name].sold   += (r.soldQty||0);
+  });
+  const cards = Object.entries(byName).map(([name,d])=>{
+    const remaining = Math.max(0, d.bought - d.waste - d.sold);
+    const isLow = remaining < 20;
+    return `<div class="inv-card">
+      <div class="inv-emoji">${d.emoji}</div>
+      <div class="inv-name">${name}</div>
+      <div class="inv-qty ${isLow?'low':'ok'}">${f2(remaining)} كجم</div>
+      <div class="inv-lbl">متبقي في المخزن</div>
+      <div style="margin-top:8px;font-size:.7rem;color:var(--text-l);">
+        🛒 مشترى: ${f2(d.bought)} كجم<br>
+        🗑️ تلف: ${f2(d.waste)} كجم<br>
+        💰 مباع: ${f2(d.sold)} كجم
+      </div>
+      ${isLow?'<div style="margin-top:8px;background:#fff0f0;color:var(--red);border-radius:8px;padding:4px 8px;font-size:.7rem;font-weight:800;">⚠️ مخزون منخفض</div>':''}
+    </div>`;
+  }).join('');
+  grid.innerHTML = cards;
+}
+
+/* ══════════════════════════════════════
+   DELETE RECORD
+══════════════════════════════════════ */
+function delRecord(i){
+  if(!confirm('هل تريد حذف هذه الصفقة؟')) return;
+  records.splice(i,1); save(); renderTable(); renderKPIs();
+  showToast('🗑 تم حذف الصفقة');
+}
+
+/* ══════════════════════════════════════
+   EDIT MODAL
+══════════════════════════════════════ */
+function openEdit(i){
+  editIdx=i; const r=records[i];
+  document.getElementById('m-name').value  = r.name;
+  document.getElementById('m-qty').value   = r.qty;
+  document.getElementById('m-buy').value   = r.buy;
+  document.getElementById('m-trans').value = r.trans;
+  document.getElementById('m-other').value = r.other;
+  document.getElementById('m-waste').value = r.waste;
+  document.getElementById('m-sell').value  = r.sell;
+  document.getElementById('m-debt').value  = r.debt||0;
+  document.getElementById('m-sold').value  = r.soldQty||0;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal(){ document.getElementById('modal-overlay').classList.remove('open'); editIdx=-1; }
+function saveEdit(){
+  if(editIdx<0) return;
+  const name  = document.getElementById('m-name').value.trim()||'غير مسمى';
+  const qty   = +document.getElementById('m-qty').value   ||0;
+  const buy   = +document.getElementById('m-buy').value   ||0;
+  const trans = +document.getElementById('m-trans').value ||0;
+  const other = +document.getElementById('m-other').value ||0;
+  const waste = +document.getElementById('m-waste').value ||0;
+  const sell  = +document.getElementById('m-sell').value  ||0;
+  const debt  = +document.getElementById('m-debt').value  ||0;
+  const soldQty= +document.getElementById('m-sold').value ||0;
+  const c = compute(qty,buy,trans,other,waste,sell);
+  records[editIdx] = {...records[editIdx], name,qty,buy,trans,other,waste,sell,debt,soldQty, ...c, emoji:getVegEmoji(name)};
+  save(); closeModal(); renderTable(); renderKPIs();
+  showToast('✅ تم حفظ التعديلات');
+}
+document.getElementById('modal-overlay').addEventListener('click', function(e){ if(e.target===this) closeModal(); });
+document.getElementById('supplier-modal').addEventListener('click', function(e){ if(e.target===this) closeSupplierModal(); });
+document.getElementById('receipt-modal').addEventListener('click', function(e){ if(e.target===this) closeReceiptModal(); });
+
+/* ══════════════════════════════════════
+   RECEIPT
+══════════════════════════════════════ */
+function showReceipt(i){
+  const r = records[i];
+  const sup = r.supplierId ? suppliers.find(s=>s.id===r.supplierId) : null;
+  const c = curLabel();
+  document.getElementById('receipt-content').innerHTML = `
+    <div class="receipt-header">
+      <div style="font-size:2rem;margin-bottom:6px;">🌿</div>
+      <div style="font-size:1.2rem;font-weight:900;color:#1a4731;">خضر برو</div>
+      <div style="font-size:.78rem;color:#6b8f71;margin-top:4px;">وصل صفقة رسمي</div>
+      <div style="font-size:.72rem;color:#aaa;margin-top:2px;">${r.date||'—'}</div>
+    </div>
+    <div class="receipt-row"><span>🥦 المادة</span><strong>${r.emoji} ${r.name}</strong></div>
+    <div class="receipt-row"><span>⚖️ الكمية</span><strong>${r.qty} كجم</strong></div>
+    <div class="receipt-row"><span>🏷️ سعر الشراء/كجم</span><strong>${r.buy} ${c}</strong></div>
+    <div class="receipt-row"><span>🚛 مصاريف النقل</span><strong>${f(r.trans)} ${c}</strong></div>
+    <div class="receipt-row"><span>📋 مصاريف أخرى</span><strong>${f(r.other)} ${c}</strong></div>
+    <div class="receipt-row"><span>🗑️ التلف</span><strong style="color:var(--red)">${r.waste} كجم</strong></div>
+    <div class="receipt-row"><span>🧮 الكمية الصافية</span><strong>${f2(r.netQty)} كجم</strong></div>
+    <div class="receipt-row"><span>💡 التكلفة الحقيقية/كجم</span><strong>${f2(r.realUnit)} ${c}</strong></div>
+    <div class="receipt-row"><span>💲 سعر البيع/كجم</span><strong>${r.sell} ${c}</strong></div>
+    ${sup ? `<div class="receipt-row"><span>🤝 المورد</span><strong>${sup.name}</strong></div>` : ''}
+    ${r.debt>0 ? `<div class="receipt-row"><span>💳 الدين</span><strong style="color:var(--red)">${f(r.debt)} ${c}</strong></div>` : ''}
+    <div class="receipt-total">
+      <span>الربح الصافي</span>
+      <span style="color:${r.netProfit>=0?'#b7e4c7':'#ffb3b3'}">${f(r.netProfit)} ${c} (${f2(r.pct)}%)</span>
+    </div>
+  `;
+  document.getElementById('receipt-modal').classList.add('open');
+}
+function closeReceiptModal(){ document.getElementById('receipt-modal').classList.remove('open'); }
+function printReceipt(){
+  const content = document.getElementById('receipt-content').innerHTML;
+  const win = window.open('','_blank');
+  win.document.write(`<html dir="rtl"><head><meta charset="UTF-8"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet"><style>*{box-sizing:border-box;margin:0;padding:0;}body{font-family:'Cairo',sans-serif;padding:30px;max-width:400px;margin:0 auto;}.receipt-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #ccc;font-size:.85rem;}.receipt-total{background:#1a4731;color:#fff;padding:12px;border-radius:10px;margin-top:14px;display:flex;justify-content:space-between;font-weight:900;font-size:.95rem;}.receipt-header{text-align:center;margin-bottom:18px;padding-bottom:14px;border-bottom:2px dashed #1a4731;}</style></head><body>${content}</body></html>`);
+  win.document.close();
+  win.print();
+}
+
+/* ══════════════════════════════════════
+   CLEAR FORM
+══════════════════════════════════════ */
+function clearForm(){
+  ['f-name','f-qty','f-buy','f-trans','f-other','f-waste','f-sell','f-debt'].forEach(id=>{
+    const el=document.getElementById(id); el.value=''; if(el.classList) el.classList.remove('warn');
+  });
+  document.getElementById('f-supplier').value='';
+  document.getElementById('preview-row').classList.remove('show');
+  document.getElementById('breakeven-bar').classList.remove('show');
+  document.getElementById('margin-warn').classList.remove('show');
+  document.getElementById('announce').className='announce';
+}
+
+/* ══════════════════════════════════════
+   TOAST
+══════════════════════════════════════ */
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+/* ══════════════════════════════════════
+   BACKUP & RESTORE
+══════════════════════════════════════ */
+function backupData(){
+  const data = { records, suppliers, settings, exportedAt: new Date().toISOString(), version:'2.0' };
+  const blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `خضر_برو_نسخة_احتياطية_${new Date().toLocaleDateString('ar-DZ').replace(/\//g,'-')}.json`;
+  a.click();
+  showToast('✅ تم تحميل النسخة الاحتياطية بنجاح!');
+}
+function restoreData(input){
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if(!confirm(`ستُستعاد ${data.records?.length||0} صفقة و${data.suppliers?.length||0} مورد. هل أنت متأكد؟`)) return;
+      if(data.records)   { records=data.records;     save(); }
+      if(data.suppliers) { suppliers=data.suppliers; saveSup(); }
+      if(data.settings)  { settings=data.settings;   localStorage.setItem('khodr_settings',JSON.stringify(settings)); }
+      renderTable(); renderKPIs(); renderSuppliers(); populateSupplierSelect(); applySettings();
+      showToast('✅ تم استعادة البيانات بنجاح! ('+records.length+' صفقة)');
+    } catch(err) { showToast('❌ الملف غير صالح — تأكد من اختيار ملف احتياطي صحيح'); }
+  };
+  reader.readAsText(file);
+  input.value='';
+}
+
+/* ══════════════════════════════════════
+   CLEAR ALL
+══════════════════════════════════════ */
+function clearAllData(){
+  if(!confirm('⚠️ سيتم مسح جميع الصفقات والموردين! هذا الإجراء لا يمكن التراجع عنه.\n\nهل تريد المتابعة؟')) return;
+  if(!confirm('تأكيد أخير: هل أنت متأكد؟ لا يمكن استعادة البيانات المحذوفة!')) return;
+  records=[];   save();
+  suppliers=[]; saveSup();
+  renderTable(); renderKPIs(); renderSuppliers(); populateSupplierSelect();
+  showToast('✅ تم تصفير جميع البيانات');
+}
+
+/* ══════════════════════════════════════
+   PDF EXPORT
+══════════════════════════════════════ */
+function exportPDF(){
+  if(!records.length){ showToast('⚠️ لا توجد صفقات للتصدير'); return; }
+
+  const cost   = records.reduce((s,r)=>s+r.totalCost,0);
+  const rev    = records.reduce((s,r)=>s+r.revenue,0);
+  const profit = records.reduce((s,r)=>s+r.netProfit,0);
+  const avgPct = cost>0?(profit/cost)*100:0;
+
+  document.getElementById('pdf-date').textContent = 'تاريخ: '+new Date().toLocaleDateString('ar-DZ')+' | عدد الصفقات: '+records.length;
+
+  document.getElementById('pdf-kpis').innerHTML = [
+    {icon:'📦',label:'إجمالي الصفقات',value:records.length,color:'#1a4731'},
+    {icon:'💸',label:'إجمالي التكاليف',value:f(cost)+' دج',color:'#c1121f'},
+    {icon:'💰',label:'إجمالي الإيرادات',value:f(rev)+' دج',color:'#2d6a4f'},
+    {icon:'📈',label:'الربح الصافي',value:f(profit)+' دج',color:profit>=0?'#2d6a4f':'#c1121f'},
+  ].map(k=>`<div style="border:2px solid #e0ece0;border-radius:12px;padding:16px;text-align:center;background:#f8fcf8;">
+    <div style="font-size:1.6rem;margin-bottom:6px;">${k.icon}</div>
+    <div style="font-size:1.1rem;font-weight:900;color:${k.color};margin-bottom:4px;">${k.value}</div>
+    <div style="font-size:.72rem;color:#6b8f71;font-weight:700;">${k.label}</div>
+  </div>`).join('');
+
+  document.getElementById('pdf-tbody').innerHTML = records.map((r,i) => {
+    const pclr = r.netProfit>=0?'#2d6a4f':'#c1121f';
+    return `<tr style="background:${i%2?'#f4fcf4':'#fff'}">
+      <td style="padding:9px 7px;border:1px solid #dce8dc;text-align:center;font-weight:800;color:#1a4731;">${i+1}</td>
+      <td style="padding:9px 7px;border:1px solid #dce8dc;text-align:center;font-size:1.3rem;">${r.emoji||'🥗'}</td>
+      <td style="padding:9px 7px;border:1px solid #dce8dc;font-weight:900;color:#1a4731;">${r.name}</td>
+      <td style="padding:9px 7px;border:1px solid #dce8dc;text-align:center;">${r.qty} كجم</td>
+      <td style="padding:9px 7px;border:1px solid #dce8dc;text-align:center;">${r.buy} دج</td>
+      <td style="padding:9px 7px;border:1px solid #dce8dc;text-align:center;">${f(r.extras)} دج</td>
+      <td style="padding:9px 7px;border:1px solid #dce8dc;text-align:center;font-weight:800;">${f(r.totalCost)} دج</td>
+      <td style="padding:9px 7px;border:1px solid #dce8dc;text-align:center;color:#c1121f;font-weight:700;">${r.waste} كجم</td>
+      <td style="padding:9px 7px;border:1px solid #dce8dc;text-align:center;font-weight:900;color:#0d3322;background:#d8f3dc;">${f2(r.realUnit)} دج</td>
+      <td style="padding:9px 7px;border:1px solid #dce8dc;text-align:center;">${r.sell} دج</td>
+      <td style="padding:9px 7px;border:1px solid #dce8dc;text-align:center;">${f(r.revenue)} دج</td>
+      <td style="padding:9px 7px;border:1px solid #dce8dc;text-align:center;font-weight:900;color:${pclr};">${f(r.netProfit)} دج</td>
+      <td style="padding:9px 7px;border:1px solid #dce8dc;text-align:center;font-weight:800;color:${pclr};">${r.netProfit>0?'✅ ربح':r.netProfit<0?'⚠️ خسارة':'➖ تعادل'}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('pdf-tfoot').innerHTML = `
+    <tr style="background:#1a4731;color:#fff;font-weight:900;">
+      <td colspan="6" style="padding:12px 9px;border:1px solid #2d6a4f;text-align:center;font-size:.85rem;">📊 الإجماليات</td>
+      <td style="padding:12px 9px;border:1px solid #2d6a4f;text-align:center;">${f(cost)} دج</td>
+      <td colspan="3" style="padding:12px 9px;border:1px solid #2d6a4f;"></td>
+      <td style="padding:12px 9px;border:1px solid #2d6a4f;text-align:center;">${f(rev)} دج</td>
+      <td style="padding:12px 9px;border:1px solid #2d6a4f;text-align:center;">${f(profit)} دج</td>
+      <td style="padding:12px 9px;border:1px solid #2d6a4f;text-align:center;">${f2(avgPct)}%</td>
+    </tr>`;
+
+  const el = document.getElementById('pdf-zone');
+  el.style.display='block';
+  showToast('⏳ جاري توليد PDF...');
+  html2pdf().set({
+    margin:.3,
+    filename:`خضر_برو_${new Date().toLocaleDateString('ar-DZ').replace(/\//g,'-')}.pdf`,
+    image:{type:'jpeg',quality:.98},
+    html2canvas:{scale:2,useCORS:true},
+    jsPDF:{unit:'in',format:'a4',orientation:'landscape'}
+  }).from(el).save().then(()=>{ el.style.display='none'; showToast('✅ تم تصدير PDF بنجاح!'); });
+}
+
+/* ══════════════════════════════════════
+   APPLY SETTINGS ON LOAD
+══════════════════════════════════════ */
+function applySettings(){
+  document.getElementById('set-margin-alert').checked = settings.marginAlert||false;
+  document.getElementById('set-margin-val').value     = settings.marginVal||10;
+  document.getElementById('set-franc').checked        = settings.franc||false;
+  document.getElementById('set-dark').checked         = settings.dark||false;
+  francMode = settings.franc||false;
+  if(settings.dark){ document.body.classList.add('dark'); document.getElementById('dark-btn').textContent='☀️ نهاري'; }
+  updateCurrencyLabels();
+}
+
+/* ══════════════════════════════════════
+   INIT
+══════════════════════════════════════ */
+applySettings();
+populateSupplierSelect();
+renderTable();
+renderKPIs();
+</script>
+</body>
+</html>
